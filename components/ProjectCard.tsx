@@ -19,7 +19,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           className="flex h-20 w-20 shrink-0 items-center justify-center border-2 border-(--color-gbc-lcd-ink) bg-(--color-gbc-lcd-light) text-4xl"
           aria-hidden="true"
         >
-          {project.emoji}
+          {project.icon}
         </div>
 
         <div className="min-w-0 flex-1 text-[10px] leading-relaxed uppercase sm:text-xs">

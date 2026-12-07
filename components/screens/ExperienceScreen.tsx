@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { experience } from "@/data/portfolio";
+import { getExperience } from "@/lib/experience";
 
 // PokeAPI item used as the icon. The standard Poké Ball is the one that still
 // reads clearly in black and white (Great/Ultra/Master Ball turn muddy).
@@ -21,11 +21,25 @@ async function fetchBallSprite(): Promise<string | null> {
 }
 
 export default async function ExperienceScreen() {
-  const ballSrc = await fetchBallSprite();
+  const [ballSrc, experience] = await Promise.all([
+    fetchBallSprite(),
+    getExperience(),
+  ]);
+
+  if (experience.length === 0) {
+    return (
+      <div className="text-black">
+        <h1 className="font-dex text-xs sm:text-sm">&gt; WORK EXPERIENCE</h1>
+        <p className="mt-2 text-[10px] leading-relaxed sm:text-xs">
+          &gt; NO ENTRIES YET
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="text-black">
-      <h1 className="font-dex text-xs sm:text-sm">&gt; EVOLUTION LINE</h1>
+      <h1 className="font-dex text-xs sm:text-sm">&gt; WORK EXPERIENCE</h1>
       <p className="mt-2 text-[10px] leading-relaxed sm:text-xs">
         My journey so far — each role a new evolution.
       </p>

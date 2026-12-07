@@ -1,14 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ProjectCard from "../ProjectCard";
-import { projects } from "@/data/portfolio";
+import { getProjects } from "@/lib/projects";
+import type { Project } from "@/data/portfolio";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function ProjectsScreen() {
+  const [projects, setProjects] = useState<Project[]>([]);
   const [index, setIndex] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getProjects()
+      .then((res) => {
+        if (cancelled) return;
+        setProjects(res);
+        setStatus("ready");
+      })
+      .catch((error) => {
+        console.error("Failed to fetch projects:", error);
+        if (cancelled) return;
+        setStatus("error");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const total = projects.length;
+
+  if (status === "loading") {
+    return (
+      <p className="font-dex text-xs text-(--color-gbc-lcd-mid)">
+        &gt; LOADING...
+      </p>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <p className="font-dex text-xs text-(--color-gbc-lcd-mid)">
+        &gt; FAILED TO LOAD ENTRIES
+      </p>
+    );
+  }
 
   if (total === 0) {
     return (

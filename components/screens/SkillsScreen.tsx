@@ -1,29 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { skills } from "@/data/portfolio";
-
-type Ability = {
-  name: string;
-  /** Rating out of 10 */
-  score: number;
-  /** Category name in `skills` whose items show as this ability's moves */
-  skillCategory?: string;
-};
-
-// Set `skillCategory` to the matching category name in data/portfolio
-// to list that category's items under the ability. Leave it out to hide moves.
-const ABILITIES: readonly Ability[] = [
-  { name: "Front-End Development", score: 9, skillCategory: "Frontend" },
-  { name: "Back-End Development", score: 6, skillCategory: "Backend" },
-  {
-    name: "Database Management & Data Storage",
-    score: 6,
-    skillCategory: "Databases",
-  },
-  { name: "DevOps, Tools & Deployment", score: 7, skillCategory: "DevOps" },
-  { name: "AI Integration", score: 8, skillCategory: "AI" },
-];
+import { useEffect, useState } from "react";
+import { getAbilities, type Ability } from "@/lib/skills";
 
 const MAX_SCORE = 10;
 const CX = 80;
@@ -33,32 +11,33 @@ const RINGS = [1 / 3, 2 / 3, 1];
 
 const pad = (n: number, size: number) => String(n).padStart(size, "0");
 
-function movesFor(ability: Ability): readonly string[] {
-  if (!ability.skillCategory) return [];
-  return skills.find((g) => g.category === ability.skillCategory)?.items ?? [];
-}
-
 // Point on the radar for axis i of n, starting at 12 o'clock
 function vertex(i: number, n: number, r: number): [string, string] {
   const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
   return [(CX + r * Math.cos(angle)).toFixed(1), (CY + r * Math.sin(angle)).toFixed(1)];
 }
 
-function Radar({ selected }: { selected: number }) {
-  const n = ABILITIES.length;
+function Radar({
+  abilities,
+  selected,
+}: {
+  abilities: readonly Ability[];
+  selected: number;
+}) {
+  const n = abilities.length;
   const ring = (scale: number) =>
-    ABILITIES.map((_, i) => vertex(i, n, RADIUS * scale).join(",")).join(" ");
-  const data = ABILITIES.map((a, i) =>
-    vertex(i, n, (RADIUS * a.score) / MAX_SCORE).join(","),
-  ).join(" ");
+    abilities.map((_, i) => vertex(i, n, RADIUS * scale).join(",")).join(" ");
+  const data = abilities
+    .map((a, i) => vertex(i, n, (RADIUS * a.score) / MAX_SCORE).join(","))
+    .join(" ");
 
   return (
     <svg
       viewBox="0 0 160 160"
       role="img"
-      aria-label={`Ability radar: ${ABILITIES.map(
-        (a) => `${a.name} ${a.score} out of ${MAX_SCORE}`,
-      ).join(", ")}`}
+      aria-label={`Ability radar: ${abilities
+        .map((a) => `${a.name} ${a.score} out of ${MAX_SCORE}`)
+        .join(", ")}`}
       className="h-40 w-40 shrink-0"
     >
       {RINGS.map((s) => (
@@ -70,7 +49,7 @@ function Radar({ selected }: { selected: number }) {
         />
       ))}
 
-      {ABILITIES.map((_, i) => {
+      {abilities.map((_, i) => {
         const [x, y] = vertex(i, n, RADIUS);
         return (
           <line
@@ -92,7 +71,7 @@ function Radar({ selected }: { selected: number }) {
         className="fill-(--color-gbc-lcd-mid)/40 stroke-(--color-gbc-lcd-ink)"
       />
 
-      {ABILITIES.map((a, i) => {
+      {abilities.map((a, i) => {
         const [x, y] = vertex(i, n, (RADIUS * a.score) / MAX_SCORE);
         return (
           <circle
@@ -106,7 +85,7 @@ function Radar({ selected }: { selected: number }) {
       })}
 
       {/* Numbers match the rows below */}
-      {ABILITIES.map((_, i) => {
+      {abilities.map((_, i) => {
         const [x, y] = vertex(i, n, RADIUS + 12);
         return (
           <text
@@ -130,9 +109,58 @@ function Radar({ selected }: { selected: number }) {
 }
 
 export default function SkillsScreen() {
+  const [abilities, setAbilities] = useState<Ability[]>([]);
   const [selected, setSelected] = useState(0);
-  const ability = ABILITIES[selected];
-  const moves = movesFor(ability);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getAbilities()
+      .then((fetched) => {
+        if (cancelled) return;
+        setAbilities(fetched);
+        setStatus("ready");
+      })
+      .catch((error) => {
+        console.error("Failed to fetch abilities:", error);
+        if (cancelled) return;
+        setStatus("error");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (status === "loading") {
+    return (
+      <p className="font-dex text-xs text-(--color-gbc-lcd-mid)">
+        &gt; LOADING...
+      </p>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <p className="font-dex text-xs text-(--color-gbc-lcd-mid)">
+        &gt; FAILED TO LOAD ENTRIES
+      </p>
+    );
+  }
+
+  if (abilities.length === 0) {
+    return (
+      <p className="font-dex text-xs text-(--color-gbc-lcd-mid)">
+        &gt; NO ENTRIES YET
+      </p>
+    );
+  }
+
+  const ability = abilities[selected];
+  const moves = ability.items;
 
   return (
     <div>
@@ -142,7 +170,7 @@ export default function SkillsScreen() {
 
       {/* Radar + selected entry header */}
       <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-        <Radar selected={selected} />
+        <Radar abilities={abilities} selected={selected} />
 
         <div className="min-w-0 flex-1 self-stretch" aria-live="polite">
           <p className="font-dex text-[10px] text-(--color-gbc-lcd-mid)">
@@ -166,10 +194,10 @@ export default function SkillsScreen() {
 
       {/* Stat rows */}
       <ul className="mt-4 flex flex-col gap-1">
-        {ABILITIES.map((a, i) => {
+        {abilities.map((a, i) => {
           const isSelected = i === selected;
           return (
-            <li key={a.name}>
+            <li key={a.id}>
               <button
                 type="button"
                 aria-pressed={isSelected}

@@ -103,7 +103,7 @@ export default function Contact() {
               </div>
               <p className="mt-2 leading-relaxed text-black/90">
                 Whether it&apos;s a project, a job opportunity, or just to say
-                hi — my channel is always open.
+                hi, always feel free to reach out!
               </p>
             </div>
           </div>
