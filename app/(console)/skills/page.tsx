@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SkillsScreen from "@/components/screens/SkillsScreen";
 
 export const metadata: Metadata = {
-  title: "Skills - Jakxc",
+  title: "My Skills",
 };
 
 export default function SkillsPage() {

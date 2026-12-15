@@ -8,7 +8,7 @@ export const profile = {
   about:
     "I am a software engineer who loves seeing my code come to fruition in the form of a finished WORKING product. This passion for coding stems from my love for gaming which has been a part of my life since I was a child. I have been in the software development industry for many years now and have experience in both frontend and backend development. I am always looking to learn new technologies and improve my skills.",
   email: "jack.x.chen@outlook.com",
-  resumeUrl: "/resume.pdf",
+  resumeUrl: "https://drive.google.com/file/d/1-d9QnOI5oLSsP-bpvOt6F9Co8XvMYfTS/view?usp=sharing",
   socials: {
     github: "https://github.com/jakxc/",
     linkedin: "https://www.linkedin.com/in/jack-x-chen/",
