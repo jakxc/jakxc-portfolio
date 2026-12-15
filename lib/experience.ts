@@ -25,6 +25,7 @@ export async function getExperience(): Promise<ExperienceItem[]> {
       period: data.period ?? "",
       description: data.description ?? "",
       highlights: Array.isArray(data.highlights) ? data.highlights : [],
+      order: data.order ?? 0,
     } satisfies ExperienceItem;
   });
 }

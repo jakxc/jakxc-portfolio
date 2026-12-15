@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import GameBoy from "@/components/Gameboy";
-import Footer from "@/components/Footer";
+import Footer, { FooterFallback } from "@/components/Footer";
 
 export default function ConsoleLayout({
   children,
@@ -10,7 +10,7 @@ export default function ConsoleLayout({
   return (
     <>
       <GameBoy>{children}</GameBoy>
-      <Suspense fallback={<Footer.Fallback />}>
+      <Suspense fallback={<FooterFallback />}>
         <Footer />
       </Suspense>
     </>

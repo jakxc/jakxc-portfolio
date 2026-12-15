@@ -18,10 +18,10 @@ export default function Footer() {
 
 // Keeps the static shell the same size as the hydrated footer so there's no
 // layout shift while `io()` suspends during prerendering.
-Footer.Fallback = function FooterFallback() {
+export function FooterFallback() {
   return (
     <footer className="px-6 py-6 text-center text-xs">
       <p className="font-display text-sm">&nbsp;</p>
     </footer>
   );
-};
+}

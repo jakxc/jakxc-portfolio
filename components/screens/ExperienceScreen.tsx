@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { cacheLife, cacheTag } from "next/cache";
 import { getExperience } from "@/lib/experience";
 
 // PokeAPI item used as the icon. The standard Poké Ball is the one that still
@@ -21,6 +22,14 @@ async function fetchBallSprite(): Promise<string | null> {
 }
 
 export default async function ExperienceScreen() {
+  "use cache";
+  // Firestore reads aren't `fetch`-based, so Next can't tell they're
+  // cacheable on its own — this scope prerenders the result into the
+  // static shell instead of forcing the whole route to render at request
+  // time. Tagged so a content update can invalidate it on demand.
+  cacheLife("hours");
+  cacheTag("experience");
+
   const [ballSrc, experience] = await Promise.all([
     fetchBallSprite(),
     getExperience(),
